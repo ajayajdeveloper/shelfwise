@@ -19,6 +19,9 @@ gem "bootsnap", require: false
 # Background jobs (backed by Redis)
 gem "sidekiq", "~> 8.0"
 
+# Blocks migrations that would lock big tables or break running code (see Milestone 5)
+gem "strong_migrations", "~> 2.0"
+
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
 # gem "rack-cors"
 
