@@ -18,6 +18,11 @@ default: &default
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Defaults match docker-compose.yml. CI and production override these through ENV.
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5434) %>
+  username: <%= ENV.fetch("DB_USER", "shelfwise") %>
+  password: <%= ENV.fetch("DB_PASSWORD", "shelfwise") %>
 
 
 development:
