@@ -1,0 +1,6 @@
+# Start with: bundle exec sidekiq
+# Concurrency must stay <= the DB pool size (config/database.yml), or jobs will wait
+# for a connection and fail with ActiveRecord::ConnectionTimeoutError. Milestone 7 reproduces this.
+:concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 5) %>
+:queues:
+  - default
