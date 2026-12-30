@@ -12,7 +12,8 @@ class CreateWebhookReceipts < ActiveRecord::Migration[8.1]
 
     # The idempotency guard: the same delivery can only be stored once per client.
     add_index :webhook_receipts, [ :client_id, :webhook_id ], unique: true
-    add_check_constraint :webhook_receipts, "status IN ('received', 'processed', 'failed')",
+    # Normalized form so schema.rb is stable (see create_clients).
+    add_check_constraint :webhook_receipts, "status::text = ANY (ARRAY['received'::text, 'processed'::text, 'failed'::text])",
                          name: "webhook_receipts_status_allowed"
   end
 end

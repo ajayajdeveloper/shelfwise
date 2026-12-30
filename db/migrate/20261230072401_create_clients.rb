@@ -10,6 +10,9 @@ class CreateClients < ActiveRecord::Migration[8.1]
     end
 
     add_index :clients, :client_code, unique: true
-    add_check_constraint :clients, "plan IN ('free', 'growth', 'enterprise')", name: "clients_plan_allowed"
+    # Written in Postgres's own normalized form (explicit ::text casts). A plain `plan IN (...)` gets
+    # rewritten differently on each round-trip through schema.rb, which made the CI schema check flaky.
+    add_check_constraint :clients, "plan::text = ANY (ARRAY['free'::text, 'growth'::text, 'enterprise'::text])",
+                         name: "clients_plan_allowed"
   end
 end

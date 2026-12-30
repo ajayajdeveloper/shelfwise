@@ -13,7 +13,8 @@ class CreateProductEvents < ActiveRecord::Migration[8.1]
     # Deliberately no foreign keys on product_id / collection_id: on a write-heavy, append-only
     # table they add a lookup per insert and complicate partitioning. Trade-off noted in INTERVIEW_NOTES.
     add_index :product_events, [ :client_id, :occurred_at ]
-    add_check_constraint :product_events, "event_type IN ('view', 'click', 'add_to_cart')",
+    # Normalized form so schema.rb is stable (see create_clients).
+    add_check_constraint :product_events, "event_type::text = ANY (ARRAY['view'::text, 'click'::text, 'add_to_cart'::text])",
                          name: "product_events_event_type_allowed"
   end
 end

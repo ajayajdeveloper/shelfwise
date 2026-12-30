@@ -22,7 +22,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_072406) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["client_code"], name: "index_clients_on_client_code", unique: true
-    t.check_constraint "plan::text = ANY (ARRAY['free'::character varying, 'growth'::character varying, 'enterprise'::character varying]::text[])", name: "clients_plan_allowed"
+    t.check_constraint "plan::text = ANY (ARRAY['free'::text, 'growth'::text, 'enterprise'::text])", name: "clients_plan_allowed"
   end
 
   create_table "collection_products", force: :cascade do |t|
@@ -57,7 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_072406) do
     t.string "event_type", null: false
     t.datetime "occurred_at", null: false
     t.index ["client_id", "occurred_at"], name: "index_product_events_on_client_id_and_occurred_at"
-    t.check_constraint "event_type::text = ANY (ARRAY['view'::character varying, 'click'::character varying, 'add_to_cart'::character varying]::text[])", name: "product_events_event_type_allowed"
+    t.check_constraint "event_type::text = ANY (ARRAY['view'::text, 'click'::text, 'add_to_cart'::text])", name: "product_events_event_type_allowed"
   end
 
   create_table "products", force: :cascade do |t|
@@ -82,7 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_072406) do
     t.string "status", default: "received", null: false
     t.datetime "received_at", null: false
     t.index ["client_id", "webhook_id"], name: "index_webhook_receipts_on_client_id_and_webhook_id", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['received'::character varying, 'processed'::character varying, 'failed'::character varying]::text[])", name: "webhook_receipts_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['received'::text, 'processed'::text, 'failed'::text])", name: "webhook_receipts_status_allowed"
   end
 
   add_foreign_key "collection_products", "clients"
