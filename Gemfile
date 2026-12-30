@@ -45,5 +45,5 @@ end
 
 group :test do
   gem "shoulda-matchers", "~> 7.0"
-  gem "webmock", "~> 3.24"
+  gem "webmock", "~> 6.0"
 end
