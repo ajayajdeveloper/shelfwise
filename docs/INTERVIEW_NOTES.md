@@ -16,6 +16,10 @@ Short notes per milestone: what I built, the trade-off I made, and a likely ques
 - **Trade-off 2: composite foreign keys for tenant isolation.** `collection_products(client_id, product_id) → products(client_id, id)` makes a cross-tenant link impossible at the DB level. Cost: an extra unique index `(client_id, id)` on products and collections.
 - **Trade-off 3: no FKs on `product_events.product_id`.** An append-only, high-write table: an FK adds a lookup on every insert and complicates monthly partitioning. Accepted risk: an orphan event for a deleted product, which analytics can ignore.
 - **strong_migrations caught a real issue:** a separate `add_foreign_key` locks the *referenced* table (`products`) while it validates. Declaring the FKs inside `create_table` avoids that.
+- **CI caught two bugs right after Milestone 1 (good debugging story):**
+  1. *Flaky schema check.* Postgres rewrites `plan IN ('a','b')` on a varchar column into a cast-heavy form, and re-parsing that form gives a different variant. Fix: write the constraint in its normalized `plan::text = ANY (ARRAY['a'::text, ...])` form, which survives the round trip unchanged. Verified with migrate, then load, then dump.
+  2. *A safety gate that never ran.* Digging into (1) showed that on an empty database Rails 8's `db:migrate` loads `schema.rb` **instead of** running migrations, so the "strong_migrations gate" in CI had never checked anything. Fix: delete `schema.rb` before migrating in CI. I proved the fix by adding an unsafe `rename_column`, watching the job fail, then removing it.
+  Lesson: **test the safety net itself.** A check that has never failed may not be checking anything.
 - **Q: Why string enums instead of integer enums or a Postgres ENUM type?**
   A: Strings stay readable in raw SQL and logs, and a CHECK constraint guards the values. Integer enums break silently if someone reorders the list. A Postgres ENUM type needs a migration to add a value, while changing a CHECK constraint is cheap.
 - **Q: How do you stop one tenant from reading another tenant's data?**
