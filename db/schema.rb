@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_072406) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_182012) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -86,8 +86,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_072406) do
   end
 
   add_foreign_key "collection_products", "clients"
-  add_foreign_key "collection_products", "collections", column: ["client_id", "collection_id"], primary_key: ["client_id", "id"], on_delete: :cascade
-  add_foreign_key "collection_products", "products", column: ["client_id", "product_id"], primary_key: ["client_id", "id"], on_delete: :cascade
+  add_foreign_key "collection_products", "collections", column: ["client_id", "collection_id"], primary_key: ["client_id", "id"], name: "collection_products_collection_same_client", on_delete: :cascade
+  add_foreign_key "collection_products", "products", column: ["client_id", "product_id"], primary_key: ["client_id", "id"], name: "collection_products_product_same_client", on_delete: :cascade
   add_foreign_key "collections", "clients"
   add_foreign_key "product_events", "clients"
   add_foreign_key "products", "clients"
