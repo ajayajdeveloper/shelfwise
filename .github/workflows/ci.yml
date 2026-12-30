@@ -85,10 +85,14 @@ jobs:
         with:
           bundler-cache: true
 
-      # Runs every migration on an empty DB. strong_migrations checks happen while migrations run,
-      # so an unsafe migration in a PR fails here.
-      - name: Run migrations on a fresh database (strong_migrations gate)
-        run: bin/rails db:create db:migrate
+      # strong_migrations only checks migrations that actually RUN. On an empty database Rails 8
+      # loads db/schema.rb instead of running migrations, which would silently skip every check.
+      # Deleting schema.rb forces all migrations to run; the next step then checks that the
+      # schema.rb they regenerate matches the committed one.
+      - name: Run every migration on a fresh database (strong_migrations gate)
+        run: |
+          rm db/schema.rb
+          bin/rails db:create db:migrate
 
       - name: Check db/schema.rb is committed and matches the migrations
         run: git diff --exit-code db/schema.rb
