@@ -4,7 +4,7 @@ A multi-tenant merchandising backend built with Rails. It syncs product catalogs
 Shopify-like stores through signed webhooks and serves merchandised collection pages quickly,
 with one tenant per store.
 
-> Status: **Milestone 0 (setup) complete.** Sections marked *(planned)* describe the target design
+> Status: **Milestones 0–1 complete.** Sections marked *(planned)* describe the target design
 > and are filled in as each milestone lands.
 
 ## Stack
@@ -26,6 +26,7 @@ Prerequisites: Docker, and Ruby 3.3.14 (the version in `.ruby-version`, for exam
 ```bash
 docker compose up -d --wait   # Postgres 16 on host port 5434, Redis 7 on 6379
 bin/setup --skip-server       # installs gems, creates and migrates the databases
+bin/rails db:seed             # 3 clients, 6k products, 60 collections, 200k events (wipes seeded tables)
 bin/rails server              # API on http://localhost:3000
 bundle exec sidekiq           # job worker, in a second terminal
 ```
@@ -38,6 +39,26 @@ bin/ci
 
 Database and Redis settings come from `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `REDIS_URL`.
 The defaults match `docker-compose.yml`.
+
+## Data model
+
+Every table except `clients` carries `client_id`, and every composite index starts with it.
+`collection_products` uses **composite foreign keys** `(client_id, collection_id)` and
+`(client_id, product_id)`, so the database itself rejects linking one tenant's product into
+another tenant's collection.
+
+```mermaid
+erDiagram
+    clients ||--o{ products : has
+    clients ||--o{ collections : has
+    clients ||--o{ webhook_receipts : has
+    clients ||--o{ product_events : has
+    collections ||--o{ collection_products : "orders products"
+    products ||--o{ collection_products : "appears in"
+    products ||--o{ product_events : "is viewed / clicked"
+```
+
+Seeding (`bin/rails db:seed`, measured on an M-series MacBook with Postgres in Docker): about 8 seconds for 200,000 events, inserted with `insert_all` in batches of 20,000.
 
 ## Architecture *(planned)*
 
@@ -78,7 +99,7 @@ flowchart LR
 ## Milestones
 
 - [x] 0. Setup: app, Docker Compose, RSpec, Sidekiq, strong_migrations, CI
-- [ ] 1. Schema, models, seeds
+- [x] 1. Schema, models, seeds
 - [ ] 2. Webhook ingestion (HMAC, idempotency, newer-wins upsert)
 - [ ] 3. Collection serving API (keyset pagination, versioned cache)
 - [ ] 4. Per-tenant rate limiting and fair job processing
