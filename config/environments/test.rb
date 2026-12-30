@@ -39,4 +39,8 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Jobs are recorded in memory instead of pushed to Redis, so specs can assert
+  # "this job was enqueued" without a running Sidekiq.
+  config.active_job.queue_adapter = :test
 end
